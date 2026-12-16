@@ -1,0 +1,23 @@
+<RCC>
+    <qresource prefix="/">
+        <file>Main.qml</file>
+        <file>Theme.qml</file>
+        <file>qmldir</file>
+
+        <file>qml/ClusterPage.qml</file>
+        <file>qml/components/Header.qml</file>
+        <file>qml/components/Footer.qml</file>
+        <file>qml/components/Gauge.qml</file>
+        <file>qml/components/LevelBar.qml</file>
+        <file>qml/components/GearDisplay.qml</file>
+        <file>qml/components/DriveScene.qml</file>
+
+        <file>qml/pages/WelcomePage.qml</file>
+        <file>qml/pages/DrivingPage.qml</file>
+        <file>qml/pages/NavigationPage.qml</file>
+        <file>qml/pages/VehicleStatusPage.qml</file>
+        <file>qml/pages/PerformancePage.qml</file>
+        <file>qml/pages/TripComputerPage.qml</file>
+        <file>qml/pages/SettingsPage.qml</file>
+    </qresource>
+</RCC>
