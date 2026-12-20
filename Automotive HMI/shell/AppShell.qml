@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import ".."
+import "../pages"
 
 Item {
     id: root
@@ -47,6 +48,12 @@ Item {
                 id: pageContainer
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+
+                HomePage {
+                    objectName: "homePage"
+                    anchors.fill: parent
+                    visible: root.currentPage === "home"
+                }
             }
             ClimateBar{
                 Layout.preferredHeight: 104

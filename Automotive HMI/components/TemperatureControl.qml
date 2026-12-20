@@ -13,8 +13,11 @@ Item {
     implicitHeight: 64
 
     component ArrowButton: ToolButton {
-        width: 48
-        height: 48
+        width: parent.width * 0.22
+        padding: 0
+        icon.width: Math.round(parent.width * 0.15)
+        icon.height: Math.round(parent.width * 0.15)
+        height: 44
         anchors.verticalCenter: parent.verticalCenter
         hoverEnabled: true
         background: Rectangle {
@@ -35,7 +38,7 @@ Item {
     Text {
         anchors.centerIn: parent
         text: root.temperature.toFixed(1) + "°C"
-        font.pixelSize: 32
+        font.pixelSize: Math.round(root.width * 0.15)
         font.weight: Font.DemiBold
         color: Theme.text
     }

@@ -1,4 +1,6 @@
+#include "../backend/ClimateController.h"
 #include <QQmlApplicationEngine>
+#include <QQmlContext>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QtTest>
@@ -8,15 +10,133 @@ class WindowTest : public QObject
     Q_OBJECT
 
 private slots:
+    void temperatureLimits()
+    {
+        ClimateController climate;
+        climate.setDriverTemperature(15.5);
+        climate.setPassengerTemperature(30.5);
+        QCOMPARE(climate.driverTemperature(), 16.0);
+        QCOMPARE(climate.passengerTemperature(), 30.0);
+        climate.setDriverTemperature(21.4);
+        QCOMPARE(climate.driverTemperature(), 21.5);
+    }
+
+    void fanSpeed()
+    {
+        ClimateController climate;
+        climate.setFanSpeed(7);
+        QCOMPARE(climate.fanSpeed(), 5);
+        climate.setAutoEnabled(true);
+        QCOMPARE(climate.fanSpeed(), 3);
+        climate.setFanSpeed(3);
+        QVERIFY(!climate.autoEnabled());
+        climate.setFanSpeed(-1);
+        QCOMPARE(climate.fanSpeed(), 0);
+    }
+
+    void seatLevels()
+    {
+        ClimateController climate;
+        QCOMPARE(climate.driverSeatLevel(), 0);
+        QCOMPARE(climate.passengerSeatLevel(), 0);
+        climate.setSyncEnabled(true);
+        for (int level : {1, 2, 3, 0}) {
+            climate.toggleHeating(true);
+            climate.toggleCooling(false);
+            QCOMPARE(climate.driverSeatLevel(), level);
+            QCOMPARE(climate.passengerSeatLevel(), -level);
+        }
+        climate.setDriverSeatLevel(4);
+        climate.setPassengerSeatLevel(-4);
+        QCOMPARE(climate.driverSeatLevel(), 3);
+        QCOMPARE(climate.passengerSeatLevel(), -3);
+        climate.toggleCooling(true);
+        QCOMPARE(climate.driverSeatLevel(), -1);
+        QCOMPARE(climate.passengerSeatLevel(), -3);
+        climate.toggleHeating(false);
+        QCOMPARE(climate.passengerSeatLevel(), 1);
+        QVERIFY(climate.syncEnabled());
+    }
+
+    void climateBar()
+    {
+        ClimateController climate;
+        QQmlApplicationEngine engine;
+        engine.rootContext()->setContextProperty("climate", &climate);
+        engine.load(":/Main.qml");
+        QCOMPARE(engine.rootObjects().size(), 1);
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        QVERIFY(window);
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        auto *driver = window->findChild<QQuickItem *>("driverControl");
+        auto *passenger = window->findChild<QQuickItem *>("passengerControl");
+        auto *sync = window->findChild<QQuickItem *>("syncButton");
+        QVERIFY(driver && passenger && sync);
+        auto click = [window](QQuickItem *item, double x) {
+            const auto point = item->mapToScene({item->width() * x, item->height() / 2});
+            QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, point.toPoint());
+        };
+        QCOMPARE(driver->property("temperature").toDouble(), 21.5);
+        QCOMPARE(passenger->property("temperature").toDouble(), 22.0);
+        click(sync, 0.5);
+        QCOMPARE(passenger->property("temperature").toDouble(), 21.5);
+        click(driver, 0.9);
+        QCOMPARE(driver->property("temperature").toDouble(), 22.0);
+        QCOMPARE(passenger->property("temperature").toDouble(), 22.0);
+        click(passenger, 0.1);
+        QVERIFY(!sync->property("checked").toBool());
+        QCOMPARE(driver->property("temperature").toDouble(), 22.0);
+        QCOMPARE(passenger->property("temperature").toDouble(), 21.5);
+
+        auto *fan = window->findChild<QQuickItem *>("fanButton");
+        auto *automatic = window->findChild<QQuickItem *>("autoButton");
+        auto *ac = window->findChild<QQuickItem *>("acButton");
+        auto *defrost = window->findChild<QQuickItem *>("defrostButton");
+        auto *air = window->findChild<QQuickItem *>("airButton");
+        QVERIFY(fan && automatic && ac && defrost && air);
+        QCOMPARE(climate.fanSpeed(), 3);
+        click(fan, 0.5);
+        QCOMPARE(climate.fanSpeed(), 0);
+        click(automatic, 0.5);
+        QVERIFY(climate.autoEnabled());
+        QCOMPARE(climate.fanSpeed(), 3);
+        click(fan, 0.5);
+        QVERIFY(!automatic->property("checked").toBool());
+        click(fan, 0.5);
+        QCOMPARE(climate.fanSpeed(), 1);
+        click(ac, 0.5);
+        click(defrost, 0.5);
+        click(air, 0.5);
+        QVERIFY(!climate.acEnabled());
+        QVERIFY(climate.defrostEnabled());
+        QVERIFY(climate.recirculationEnabled());
+
+        auto *driverSeat = window->findChild<QQuickItem *>("driverSeat");
+        auto *passengerSeat = window->findChild<QQuickItem *>("passengerSeat");
+        QVERIFY(driverSeat && passengerSeat);
+        click(driverSeat, 0.25);
+        click(passengerSeat, 0.75);
+        QCOMPARE(driverSeat->property("level").toInt(), 1);
+        QCOMPARE(passengerSeat->property("level").toInt(), -1);
+        click(driverSeat, 0.75);
+        click(passengerSeat, 0.25);
+        QCOMPARE(climate.driverSeatLevel(), -1);
+        QCOMPARE(climate.passengerSeatLevel(), 1);
+    }
+
     void navigation()
     {
+        ClimateController climate;
         QQmlApplicationEngine engine;
+        engine.rootContext()->setContextProperty("climate", &climate);
         engine.load(":/Main.qml");
         QCOMPARE(engine.rootObjects().size(), 1);
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
         QVERIFY(window);
         auto *shell = window->findChild<QQuickItem *>("dashboard");
         QVERIFY(shell);
+        auto *home = shell->findChild<QQuickItem *>("homePage");
+        QVERIFY(home);
         auto *sidebar = shell->findChild<QQuickItem *>("sideBar");
         QVERIFY(sidebar);
         const QStringList pages = {"home", "navigation", "media", "vehicle",
@@ -45,6 +165,7 @@ private slots:
                 previousBottom = bounds.bottom();
                 QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, bounds.center().toPoint());
                 QCOMPARE(shell->property("currentPage").toString(), pages.at(i));
+                QCOMPARE(home->isVisible(), pages.at(i) == "home");
                 for (auto *other : buttons)
                     QCOMPARE(other->property("active").toBool(), other == button);
             }
@@ -55,7 +176,9 @@ private slots:
 
     void startupAndResize()
     {
+        ClimateController climate;
         QQmlApplicationEngine engine;
+        engine.rootContext()->setContextProperty("climate", &climate);
         engine.load(":/Main.qml");
         QCOMPARE(engine.rootObjects().size(), 1);
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());

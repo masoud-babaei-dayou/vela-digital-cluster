@@ -6,12 +6,44 @@
         <file>assets/fonts/Inter.ttf</file>
         <file>assets/fonts/OFL.txt</file>
         <file>assets/images/avatar.svg</file>
+        <file>assets/images/vehicle.png</file>
+        <file>assets/images/neon-horizon.png</file>
+        <file>assets/images/frankfurt.svg</file>
+        <file>assets/icons/navigation-marker.svg</file>
+        <file>assets/icons/fluent/calendar_ltr_24_regular.svg</file>
+        <file>assets/icons/fluent/call_24_regular.svg</file>
+        <file>assets/icons/fluent/call_24_filled.svg</file>
+        <file>assets/icons/fluent/call_end_24_filled.svg</file>
+        <file>assets/icons/fluent/music_note_2_24_filled.svg</file>
+        <file>assets/icons/fluent/previous_24_filled.svg</file>
+        <file>assets/icons/fluent/next_24_filled.svg</file>
+        <file>assets/icons/fluent/pause_24_filled.svg</file>
+        <file>assets/icons/fluent/play_24_filled.svg</file>
+        <file>assets/icons/fluent/speaker_2_24_regular.svg</file>
+        <file>assets/icons/fluent/flash_24_regular.svg</file>
+        <file>assets/icons/fluent/arrow_turn_right_24_filled.svg</file>
+        <file>assets/icons/fluent/location_arrow_24_filled.svg</file>
         <file>components/UserAvatar.qml</file>
         <file>assets/icons/home.svg</file>
         <file>assets/icons/navigation.svg</file>
         <file>assets/icons/media.svg</file>
         <file>assets/icons/vehicle.svg</file>
         <file>assets/icons/climate.svg</file>
+        <file>assets/icons/climate/fan.svg</file>
+        <file>assets/icons/climate/fan-off.svg</file>
+        <file>assets/icons/climate/fan-auto.svg</file>
+        <file>assets/icons/climate/sync.svg</file>
+        <file>assets/icons/climate/snowflake.svg</file>
+        <file>assets/icons/climate/car-defrost-front.svg</file>
+        <file>assets/icons/climate/rotate-left.svg</file>
+        <file>assets/icons/climate/car-seat-heater.svg</file>
+        <file>assets/icons/climate/car-seat-cooler.svg</file>
+        <file>assets/icons/climate/LICENSE</file>
+        <file>assets/icons/climate/Apache-2.0.txt</file>
+        <file>assets/icons/climate/recirculate.svg</file>
+        <file>assets/icons/climate/windshield.svg</file>
+        <file>assets/icons/climate/seat-warm.svg</file>
+        <file>assets/icons/climate/seat-cool.svg</file>
         <file>assets/icons/phone.svg</file>
         <file>assets/icons/settings.svg</file>
         <file>assets/icons/fluent/wifi-0.svg</file>

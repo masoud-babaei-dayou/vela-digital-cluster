@@ -1,6 +1,8 @@
+#include "backend/ClimateController.h"
 #include <QGuiApplication>
 #include <QFontDatabase>
 #include <QQmlApplicationEngine>
+#include <QQmlContext>
 #include <QCoreApplication>
 #include <QObject>
 
@@ -18,7 +20,9 @@ int main(int argc, char *argv[])
         qWarning("Could not load Inter. Using the system font.");
     }
 
+    ClimateController climate;
     QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty("climate", &climate);
 
     QObject::connect(
         &engine,
