@@ -4,15 +4,20 @@ import ".."
 
 Card {
     id: card
+    signal openRequested()
     title: "Vehicle Status"
     iconSource: "../assets/icons/vehicle.svg"
+    accent: Tires.lowPressure ? Theme.warning : Theme.primary
+
+    TapHandler { onTapped: card.openRequested() }
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
 
     Image {
         anchors.fill: parent
         anchors.bottomMargin: details.visible ? details.height : 0
         anchors.leftMargin: front.visible ? front.width + 6 : 0
         anchors.rightMargin: anchors.leftMargin
-        source: "../assets/images/vehicle.png"
+        source: "../assets/images/bmw-preview.png"
         sourceSize.width: 820
         fillMode: Image.PreserveAspectFit
         mipmap: true
@@ -24,8 +29,14 @@ Card {
         anchors.verticalCenter: parent.verticalCenter
         visible: card.width >= 355 && card.height >= 195
         spacing: 2
-        Text { text: "36 psi"; color: Theme.text; font.weight: Font.DemiBold; font.pixelSize: card.padding }
-        Text { text: "Front"; color: Theme.textSecondary; font.pixelSize: 12 }
+        Text {
+            objectName: "homeFrontPressure"
+            text: Tires.frontRight + " psi"
+            color: Tires.lowPressure ? Theme.warning : Theme.text
+            font.weight: Font.DemiBold
+            font.pixelSize: card.padding
+        }
+        Text { text: Tires.lowPressure ? "Front right" : "Front"; color: Theme.textSecondary; font.pixelSize: 12 }
     }
 
     Column {
@@ -33,7 +44,7 @@ Card {
         anchors.verticalCenter: parent.verticalCenter
         visible: card.width >= 355 && card.height >= 195
         spacing: 2
-        Text { text: "35 psi"; color: Theme.text; font.weight: Font.DemiBold; font.pixelSize: card.padding }
+        Text { text: Tires.rearRight + " psi"; color: Theme.text; font.weight: Font.DemiBold; font.pixelSize: card.padding }
         Text { text: "Rear"; color: Theme.textSecondary; font.pixelSize: 12 }
     }
 

@@ -15,8 +15,10 @@ Card {
         spacing: 6
 
         Item {
-            width: Math.min(parent.width, card.height * 0.68)
-            height: width / 2
+            id: gauge
+            readonly property bool compact: card.height < 200 || parent.width < 160
+            width: compact ? 96 : 160
+            height: compact ? 48 : 80
             anchors.horizontalCenter: parent.horizontalCenter
             Repeater {
                 model: 20
@@ -27,8 +29,8 @@ Card {
                     rotation: -85.5 + index * 9
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        width: parent.width * 0.055
-                        height: parent.height * 0.2
+                        width: gauge.compact ? 5 : 9
+                        height: gauge.compact ? 10 : 16
                         radius: 2
                         color: index * 5 >= card.recovery ? Theme.border
                              : index < 6 ? Theme.primary : Theme.success

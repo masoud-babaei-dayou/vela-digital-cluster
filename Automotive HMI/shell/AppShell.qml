@@ -53,6 +53,20 @@ Item {
                     objectName: "homePage"
                     anchors.fill: parent
                     visible: root.currentPage === "home"
+                    onNavigationRequested: root.currentPage = "navigation"
+                    onVehicleRequested: root.currentPage = "vehicle"
+                }
+
+                Loader {
+                    anchors.fill: parent
+                    active: root.currentPage === "navigation"
+                    sourceComponent: NavigationPage {}
+                }
+
+                Loader {
+                    anchors.fill: parent
+                    active: root.currentPage === "vehicle"
+                    sourceComponent: VehiclePage {}
                 }
             }
             ClimateBar{

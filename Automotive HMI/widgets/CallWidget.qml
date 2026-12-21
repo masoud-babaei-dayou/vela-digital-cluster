@@ -7,6 +7,12 @@ Card {
     id: card
     property string callStatus: "Incoming call"
     readonly property bool inCall: callStatus === "In call"
+    readonly property int buttonSize: {
+        if (height < 50 || details.width < 64) return 24
+        if (height < 100 || details.width < 88) return 32
+        if (height < 135 || details.width < 116) return 40
+        return 48
+    }
 
     iconSource: height >= 190 ? "../assets/icons/fluent/call_24_regular.svg" : ""
     accent: Theme.success
@@ -36,7 +42,7 @@ Card {
 
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
-            spacing: Math.min(20, parent.width * 0.12)
+            spacing: details.width < 116 ? 8 : 20
 
             CallButton {
                 visible: !card.inCall
@@ -57,11 +63,12 @@ Card {
     component CallButton: ToolButton {
         id: button
         property color buttonColor: Theme.success
-        width: Math.min(48, details.width * 0.44, card.height < 85 ? card.height - 12 : card.height * 0.36)
+        readonly property int iconSize: width < 40 ? 16 : 24
+        width: card.buttonSize
         height: width
         padding: 0
-        icon.width: Math.round(width * 0.56)
-        icon.height: Math.round(height * 0.56)
+        icon.width: iconSize
+        icon.height: iconSize
         icon.color: Theme.background
         background: Rectangle {
             radius: width / 2

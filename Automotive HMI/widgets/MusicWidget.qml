@@ -11,13 +11,15 @@ Card {
     accent: "#FFAC63"
 
     property int elapsed: 134
+    readonly property int duration: 245
+    readonly property real progress: elapsed / duration
     property bool playing: true
 
     Timer {
         interval: 1000
         running: card.visible && card.playing
         repeat: true
-        onTriggered: card.elapsed = (card.elapsed + 1) % 246
+        onTriggered: card.elapsed = card.elapsed >= card.duration ? 0 : card.elapsed + 1
     }
 
     ColumnLayout {
@@ -30,7 +32,12 @@ Card {
             spacing: card.padding
             Image {
                 source: "../assets/images/neon-horizon.png"
-                Layout.preferredHeight: Math.min(108, Math.round(card.height * 0.28))
+                Layout.preferredHeight: {
+                    if (card.height < 110) return 24
+                    if (card.height < 180) return 40
+                    if (card.height < 300) return 64
+                    return 108
+                }
                 Layout.preferredWidth: Layout.preferredHeight
                 sourceSize: Qt.size(240, 240)
                 mipmap: true
@@ -56,13 +63,14 @@ Card {
                 visible: card.width > 400 && card.height >= 180
                 spacing: 3
                 Repeater {
+                    id: waveform
                     model: [6, 12, 19, 9, 22, 38, 17, 7, 12, 18, 30, 48, 34, 15, 11, 23, 9, 5]
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: card.width > 540 ? 5 : 3
                         height: modelData
                         radius: 3
-                        color: index / 18 < card.elapsed / 245 ? Theme.primary : Theme.secondary
+                        color: index < waveform.count * card.progress ? Theme.primary : Theme.secondary
                     }
                 }
             }
@@ -75,7 +83,7 @@ Card {
             color: Theme.border
             radius: 3
             Rectangle {
-                width: parent.width * card.elapsed / 245
+                width: parent.width * card.progress
                 height: parent.height
                 color: Theme.primary
                 radius: 3
@@ -115,10 +123,10 @@ Card {
                 icon.color: Theme.text
                 background: null
                 Accessible.name: "Forward 15 seconds"
-                onClicked: card.elapsed = Math.min(245, card.elapsed + 15)
+                onClicked: card.elapsed = Math.min(card.duration, card.elapsed + 15)
             }
             Text {
-                text: "04:05"
+                text: Qt.formatTime(new Date(0, 0, 1, 0, 0, card.duration), "mm:ss")
                 font: elapsedTime.font
                 color: Theme.textSecondary
                 Layout.preferredWidth: 56

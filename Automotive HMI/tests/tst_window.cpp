@@ -174,6 +174,104 @@ private slots:
         }
     }
 
+    void navigationMap()
+    {
+        ClimateController climate;
+        QQmlApplicationEngine engine;
+        engine.rootContext()->setContextProperty("climate", &climate);
+        engine.load(":/Main.qml");
+        QCOMPARE(engine.rootObjects().size(), 1);
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        QVERIFY(window);
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+
+        auto click = [window](QQuickItem *item) {
+            QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                              item->mapToScene(item->boundingRect().center()).toPoint());
+        };
+        auto *preview = window->findChild<QQuickItem *>("navigationPreview");
+        QVERIFY(preview);
+        click(preview);
+        auto *widget = window->findChild<QQuickItem *>("navigationWidget");
+        auto *map = window->findChild<QQuickItem *>("streetMap");
+        auto *overlay = window->findChild<QQuickItem *>("routeOverlay");
+        auto *zoomIn = window->findChild<QQuickItem *>("zoomIn");
+        auto *zoomOut = window->findChild<QQuickItem *>("zoomOut");
+        auto *recenter = window->findChild<QQuickItem *>("recenter");
+        QVERIFY(widget && map && overlay && zoomIn && zoomOut && recenter);
+        QVERIFY(QFile::exists(":/shaders/night-map.frag.qsb"));
+        QTRY_VERIFY(map->property("mapReady").toBool());
+        QTRY_VERIFY(overlay->property("mapReady").toBool());
+        QVERIFY(!preview->isVisible());
+        QTRY_VERIFY(widget->property("showArtwork").toBool());
+
+        const double zoom = map->property("zoomLevel").toDouble();
+        const auto overview = map->property("center");
+        click(zoomIn);
+        QCOMPARE(map->property("zoomLevel").toDouble(), zoom + 1);
+        QCOMPARE(overlay->property("zoomLevel"), map->property("zoomLevel"));
+        click(zoomOut);
+        QCOMPARE(map->property("zoomLevel").toDouble(), zoom);
+        click(zoomOut);
+        QTRY_VERIFY(!widget->property("showArtwork").toBool());
+        click(recenter);
+        QVERIFY(map->property("center") != overview);
+        QCOMPARE(overlay->property("center"), map->property("center"));
+        QCOMPARE(map->property("center"), widget->property("vehiclePosition"));
+        QTRY_VERIFY(widget->property("showArtwork").toBool());
+    }
+
+    void vehiclePressure()
+    {
+        ClimateController climate;
+        QQmlApplicationEngine engine;
+        engine.rootContext()->setContextProperty("climate", &climate);
+        engine.load(":/Main.qml");
+        QCOMPARE(engine.rootObjects().size(), 1);
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        QVERIFY(window);
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        QVERIFY(QFile::exists(":/assets/models/BMW.glb"));
+
+        auto *shell = window->findChild<QQuickItem *>("dashboard");
+        auto *card = window->findChild<QQuickItem *>("vehiclePreview");
+        auto *pressure = window->findChild<QQuickItem *>("homeFrontPressure");
+        QVERIFY(shell && card && pressure);
+        QCOMPARE(pressure->property("text").toString(), "27 psi");
+        auto click = [window](QQuickItem *item) {
+            QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                              item->mapToScene(item->boundingRect().center()).toPoint());
+        };
+        click(card);
+        QCOMPARE(shell->property("currentPage").toString(), "vehicle");
+        auto *page = window->findChild<QQuickItem *>("vehiclePage");
+        QVERIFY(page);
+        auto *simulate = page->findChild<QQuickItem *>("simulatePressure");
+        QVERIFY(simulate);
+        if (page->property("has3D").toBool()) {
+            auto *car = page->findChild<QQuickItem *>("carView");
+            auto *xray = page->findChild<QQuickItem *>("xrayButton");
+            QVERIFY(car && xray);
+            QTRY_VERIFY(car->property("ready").toBool());
+            click(xray);
+            QVERIFY(!car->property("xray").toBool());
+        }
+        click(simulate);
+        QCOMPARE(pressure->property("text").toString(), "36 psi");
+        shell->setProperty("currentPage", "home");
+        QVERIFY(card->isVisible());
+        QTRY_VERIFY(!window->findChild<QQuickItem *>("vehiclePage"));
+        QCOMPARE(pressure->property("text").toString(), "36 psi");
+        click(card);
+        QCOMPARE(shell->property("currentPage").toString(), "vehicle");
+        page = window->findChild<QQuickItem *>("vehiclePage");
+        QVERIFY(page);
+        simulate = page->findChild<QQuickItem *>("simulatePressure");
+        QVERIFY(simulate);
+        click(simulate);
+        QCOMPARE(pressure->property("text").toString(), "27 psi");
+    }
+
     void startupAndResize()
     {
         ClimateController climate;

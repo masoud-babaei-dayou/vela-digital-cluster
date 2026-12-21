@@ -6,6 +6,8 @@ Item {
     id: root
 
     property real temperature: 21.5
+    readonly property bool compact: width < 180
+    readonly property int textSize: compact ? 21 : 33
     signal decreaseRequested()
     signal increaseRequested()
 
@@ -13,10 +15,10 @@ Item {
     implicitHeight: 64
 
     component ArrowButton: ToolButton {
-        width: parent.width * 0.22
+        width: root.compact ? 30 : 48
         padding: 0
-        icon.width: Math.round(parent.width * 0.15)
-        icon.height: Math.round(parent.width * 0.15)
+        icon.width: root.textSize
+        icon.height: root.textSize
         height: 44
         anchors.verticalCenter: parent.verticalCenter
         hoverEnabled: true
@@ -38,7 +40,7 @@ Item {
     Text {
         anchors.centerIn: parent
         text: root.temperature.toFixed(1) + "°C"
-        font.pixelSize: Math.round(root.width * 0.15)
+        font.pixelSize: root.textSize
         font.weight: Font.DemiBold
         color: Theme.text
     }

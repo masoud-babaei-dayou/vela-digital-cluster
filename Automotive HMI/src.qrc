@@ -2,11 +2,12 @@
     <qresource prefix="/">
         <file>Main.qml</file>
         <file>Theme.qml</file>
+        <file>Tires.qml</file>
         <file>qmldir</file>
         <file>assets/fonts/Inter.ttf</file>
         <file>assets/fonts/OFL.txt</file>
         <file>assets/images/avatar.svg</file>
-        <file>assets/images/vehicle.png</file>
+        <file>assets/images/bmw-preview.png</file>
         <file>assets/images/neon-horizon.png</file>
         <file>assets/images/frankfurt.svg</file>
         <file>assets/icons/navigation-marker.svg</file>
@@ -75,6 +76,9 @@
         <file>widgets/CallWidget.qml</file>
         <file>widgets/EnergyWidget.qml</file>
         <file>components/Card.qml</file>
+        <file>components/CarView.qml</file>
+        <file>components/TireLabel.qml</file>
+        <file>components/DemoRoute.qml</file>
         <file>components/IconButton.qml</file>
         <file>components/SideBarButton.qml</file>
         <file>components/TemperatureControl.qml</file>

@@ -1,0 +1,8 @@
+<RCC>
+    <qresource prefix="/">
+        <file>assets/models/BMW.glb</file>
+        <file>assets/models/studio.hdr</file>
+        <file>assets/models/shadow.png</file>
+        <file>assets/models/CREDITS.md</file>
+    </qresource>
+</RCC>

@@ -3,12 +3,15 @@
 #include <QFontDatabase>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQuick3D>
+#include <QSurfaceFormat>
 #include <QCoreApplication>
 #include <QObject>
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+    QSurfaceFormat::setDefaultFormat(QQuick3D::idealSurfaceFormat());
 
     const int fontId = QFontDatabase::addApplicationFont(":/assets/fonts/Inter.ttf");
     const auto families = QFontDatabase::applicationFontFamilies(fontId);

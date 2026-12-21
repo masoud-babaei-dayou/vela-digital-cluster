@@ -8,7 +8,10 @@ Rectangle {
     id: root
 
     readonly property bool narrow: width < 1120
-    readonly property real unit: Math.max(0.64, width / 1760)
+    readonly property bool wide: width >= 1680
+    readonly property int temperatureWidth: wide ? 220 : 140
+    readonly property int seatButtonWidth: wide ? 88 : 56
+    readonly property int seatSpacing: narrow ? 4 : (wide ? 26 : 16)
 
     color: Theme.climateBarBackground
 
@@ -20,15 +23,16 @@ Rectangle {
 
     component ClimateButton: ToolButton {
         id: button
+        property int iconSize: root.wide ? 44 : 28
         implicitHeight: 44
         padding: 2
         hoverEnabled: true
         checkable: true
-        font.pixelSize: Math.round(27 * root.unit)
+        font.pixelSize: root.wide ? 27 : 17
         font.weight: Font.Medium
         palette.buttonText: checked ? Theme.primary : Theme.textSecondary
-        icon.width: Math.round(44 * root.unit)
-        icon.height: Math.round(44 * root.unit)
+        icon.width: iconSize
+        icon.height: iconSize
         icon.color: palette.buttonText
         background: Rectangle {
             radius: 8
@@ -46,7 +50,7 @@ Rectangle {
 
         ClimateButton {
             checkable: false
-            Layout.preferredWidth: Math.round(88 * root.unit)
+            Layout.preferredWidth: root.seatButtonWidth
             icon.source: "../assets/icons/climate/seat-warm.svg"
             icon.color: seat.level > 0 ? Theme.danger : Theme.textSecondary
             text: seat.level > 0 ? seat.level : ""
@@ -55,7 +59,7 @@ Rectangle {
         }
         ClimateButton {
             checkable: false
-            Layout.preferredWidth: Math.round(88 * root.unit)
+            Layout.preferredWidth: root.seatButtonWidth
             icon.source: "../assets/icons/climate/seat-cool.svg"
             icon.color: seat.level < 0 ? Theme.primary : Theme.textSecondary
             text: seat.level < 0 ? -seat.level : ""
@@ -66,14 +70,14 @@ Rectangle {
 
     component Divider: Rectangle {
         implicitWidth: 2
-        implicitHeight: 46 * root.unit
+        implicitHeight: root.wide ? 46 : 30
         visible: !root.narrow
         color: Theme.separator
     }
 
     GridLayout {
         anchors.fill: parent
-        anchors.leftMargin: root.narrow ? 6 : Math.round(44 * root.unit)
+        anchors.leftMargin: root.narrow ? 6 : (root.wide ? 44 : 28)
         anchors.rightMargin: anchors.leftMargin
         columnSpacing: 0
         rowSpacing: 0
@@ -82,10 +86,10 @@ Rectangle {
             Layout.row: 0
             Layout.column: 0
             Layout.alignment: Qt.AlignLeft
-            spacing: root.narrow ? 4 : Math.round(26 * root.unit)
+            spacing: root.seatSpacing
 
             TemperatureControl {
-                Layout.preferredWidth: Math.round(220 * root.unit)
+                Layout.preferredWidth: root.temperatureWidth
                 Layout.preferredHeight: root.narrow ? 48 : 64
                 objectName: "driverControl"
                 temperature: climate.driverTemperature
@@ -100,11 +104,11 @@ Rectangle {
             Layout.column: root.narrow ? 0 : 1
             Layout.columnSpan: root.narrow ? 2 : 1
             Layout.alignment: Qt.AlignHCenter
-            spacing: Math.round(38 * root.unit)
+            spacing: root.wide ? 38 : 24
 
             Divider {}
             Row {
-                Layout.rightMargin: Math.round(16 * root.unit)
+                Layout.rightMargin: root.wide ? 16 : 10
                 ClimateButton {
                     checkable: false
                     objectName: "fanButton"
@@ -116,7 +120,7 @@ Rectangle {
                 Repeater {
                     model: 5
                     ToolButton {
-                        width: Math.round(32 * root.unit)
+                        width: root.wide ? 32 : 20
                         height: 44
                         Accessible.name: qsTr("Fan speed %1").arg(index + 1)
                         background: Rectangle {
@@ -125,7 +129,7 @@ Rectangle {
                             Rectangle {
                                 anchors.centerIn: parent
                                 width: parent.width - 4
-                                height: 11 * root.unit
+                                height: root.wide ? 11 : 7
                                 radius: 4
                                 color: index < climate.fanSpeed ? Theme.textSecondary : Theme.border
                             }
@@ -157,9 +161,8 @@ Rectangle {
                 objectName: "defrostButton"
                 checked: climate.defrostEnabled
                 onToggled: climate.defrostEnabled = checked
-                icon.width: Math.round(50 * root.unit)
-                icon.height: Math.round(50 * root.unit)
-                Layout.leftMargin: Math.round(12 * root.unit)
+                iconSize: root.wide ? 50 : 32
+                Layout.leftMargin: root.wide ? 12 : 8
                 icon.source: "../assets/icons/climate/windshield.svg"
                 Accessible.name: qsTr("Windshield defrost")
             }
@@ -177,11 +180,11 @@ Rectangle {
             Layout.row: 0
             Layout.column: root.narrow ? 1 : 2
             Layout.alignment: Qt.AlignRight
-            spacing: root.narrow ? 4 : Math.round(26 * root.unit)
+            spacing: root.seatSpacing
 
             SeatControls { objectName: "passengerSeat"; driver: false }
             TemperatureControl {
-                Layout.preferredWidth: Math.round(220 * root.unit)
+                Layout.preferredWidth: root.temperatureWidth
                 Layout.preferredHeight: root.narrow ? 48 : 64
                 objectName: "passengerControl"
                 temperature: climate.passengerTemperature
