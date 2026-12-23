@@ -71,7 +71,8 @@ Card {
             zoomLevel: 17
             anchorPoint: Qt.point(640, 640)
             sourceItem: Image {
-                source: "../assets/images/frankfurt.svg"
+                objectName: "mapArtwork"
+                source: Theme.darkMode ? "../assets/images/frankfurt.svg" : "../assets/images/frankfurt-day.svg"
                 width: 1280
                 height: 1280
                 sourceSize: card.camera ? Qt.size(2560, 2560) : Qt.size(1280, 1280)
@@ -101,7 +102,7 @@ Card {
             coordinate: QtPositioning.coordinate(50.1071, 8.6793)
             sourceItem: Text {
                 text: "M A I N"
-                color: "#7DABB9"
+                color: Theme.darkMode ? "#7DABB9" : "#205976"
                 font.pixelSize: card.width > 600 ? 16 : 12
                 rotation: -22
                 visible: card.height > 300
@@ -113,7 +114,7 @@ Card {
             coordinate: QtPositioning.coordinate(50.10862, 8.6781)
             sourceItem: Text {
                 text: "Mainkai"
-                color: "#C2D3E5"
+                color: Theme.darkMode ? "#C2D3E5" : "#344B61"
                 font.pixelSize: card.width > 600 ? 17 : 12
                 rotation: -22
                 visible: card.height > 300
@@ -277,7 +278,7 @@ Card {
         anchors.leftMargin: 14
         anchors.bottomMargin: 7
         text: "<a href='https://www.openstreetmap.org/copyright'>© OpenStreetMap contributors</a>"
-        linkColor: card.showArtwork ? "#E2ECF8" : Theme.text
+        linkColor: card.showArtwork && Theme.darkMode ? "#E2ECF8" : Theme.text
         font.pixelSize: 11
         onLinkActivated: link => Qt.openUrlExternally(link)
     }

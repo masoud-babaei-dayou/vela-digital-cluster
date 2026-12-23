@@ -1,6 +1,7 @@
 import QtQuick
 import QtLocation
 import QtPositioning
+import ".."
 
 // One sample trip for both the Home preview and the interactive map.
 MapItemGroup {
@@ -32,7 +33,7 @@ MapItemGroup {
         visible: root.showPath
         z: 3
         line.width: root.compact ? 3 : 6
-        line.color: "#65E4FF"
+        line.color: Theme.darkMode ? "#65E4FF" : "#0073DA"
         smooth: true
         path: [
             QtPositioning.coordinate(50.10597, 8.67725),

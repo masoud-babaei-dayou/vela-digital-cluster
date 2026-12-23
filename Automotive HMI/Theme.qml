@@ -17,8 +17,8 @@ QtObject {
     readonly property color border: darkMode ? "#35404E" : "#CCD5DF"
     readonly property color separator: border
 
-    // Night palette shared with the Frankfurt preview
-    readonly property color mapLand: "#152437"
+    // Preview background and night shader palette
+    readonly property color mapLand: darkMode ? "#152437" : "#E7EDF2"
     readonly property color mapRoad: "#415976"
     readonly property color mapWater: "#0C2944"
     readonly property color mapPark: "#174143"

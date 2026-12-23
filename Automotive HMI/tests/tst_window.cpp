@@ -345,6 +345,18 @@ private slots:
         QTRY_VERIFY(overlay->property("mapReady").toBool());
         QVERIFY(!preview->isVisible());
         QTRY_VERIFY(widget->property("showArtwork").toBool());
+        auto *settings = window->findChild<QQuickItem *>("settingsPage");
+        QVERIFY(settings);
+        for (auto mode : {0, 1}) {
+            settings->setProperty("appearance", mode);
+            const auto file = mode ? "frankfurt.svg" : "frankfurt-day.svg";
+            for (auto *view : {preview, widget}) {
+                auto *image = view->findChild<QQuickItem *>("mapArtwork");
+                QVERIFY(image);
+                QTRY_COMPARE(image->property("source").toUrl().fileName(), QString::fromLatin1(file));
+                QTRY_COMPARE(image->property("status").toInt(), 1); // Image.Ready
+            }
+        }
 
         const double zoom = map->property("zoomLevel").toDouble();
         const auto overview = map->property("center");
