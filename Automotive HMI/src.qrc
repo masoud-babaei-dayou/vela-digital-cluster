@@ -3,14 +3,38 @@
         <file>Main.qml</file>
         <file>Theme.qml</file>
         <file>Tires.qml</file>
+        <file>VehicleSettings.qml</file>
         <file>qmldir</file>
         <file>assets/fonts/Inter.ttf</file>
         <file>assets/fonts/OFL.txt</file>
         <file>assets/images/avatar.svg</file>
         <file>assets/images/bmw-preview.png</file>
+        <file>assets/images/cabin.png</file>
+        <file>assets/icons/climate/dial.svg</file>
+        <file>assets/icons/climate/flow.svg</file>
+        <file>assets/icons/climate/steering.svg</file>
+        <file>assets/icons/climate/upper.svg</file>
+        <file>assets/icons/climate/lower.svg</file>
+        <file>assets/icons/climate/both.svg</file>
+        <file>assets/icons/climate/purifier.svg</file>
+        <file>assets/icons/climate/ionizer.svg</file>
         <file>assets/images/neon-horizon.png</file>
+        <file>assets/images/midnight.svg</file>
+        <file>assets/images/after-hours.svg</file>
+        <file>assets/images/sunset.svg</file>
+        <file>assets/images/coast.svg</file>
+        <file>assets/icons/shuffle.svg</file>
+        <file>assets/icons/repeat.svg</file>
+        <file>assets/icons/heart.svg</file>
+        <file>assets/icons/equalizer.svg</file>
+        <file>components/Waveform.qml</file>
         <file>assets/images/frankfurt.svg</file>
         <file>assets/icons/navigation-marker.svg</file>
+        <file>assets/icons/search.svg</file>
+        <file>assets/icons/place.svg</file>
+        <file>assets/icons/coffee.svg</file>
+        <file>assets/icons/parking.svg</file>
+        <file>assets/icons/food.svg</file>
         <file>assets/icons/fluent/calendar_ltr_24_regular.svg</file>
         <file>assets/icons/fluent/call_24_regular.svg</file>
         <file>assets/icons/fluent/call_24_filled.svg</file>
@@ -29,6 +53,9 @@
         <file>assets/icons/navigation.svg</file>
         <file>assets/icons/media.svg</file>
         <file>assets/icons/vehicle.svg</file>
+        <file>assets/icons/shield.svg</file>
+        <file>assets/icons/sun.svg</file>
+        <file>assets/icons/service.svg</file>
         <file>assets/icons/climate.svg</file>
         <file>assets/icons/climate/fan.svg</file>
         <file>assets/icons/climate/fan-off.svg</file>
@@ -67,6 +94,14 @@
         <file>pages/HomePage.qml</file>
         <file>pages/NavigationPage.qml</file>
         <file>pages/MediaPage.qml</file>
+        <file>pages/PhonePage.qml</file>
+        <file>pages/SettingsPage.qml</file>
+        <file>assets/images/day-lake.png</file>
+        <file>assets/images/night-lake.png</file>
+        <file>assets/icons/profile.svg</file>
+        <file>assets/icons/display.svg</file>
+        <file>assets/icons/globe.svg</file>
+        <file>assets/icons/clock.svg</file>
         <file>pages/VehiclePage.qml</file>
         <file>pages/ClimatePage.qml</file>
         <file>widgets/NavigationWidget.qml</file>
@@ -77,10 +112,13 @@
         <file>widgets/EnergyWidget.qml</file>
         <file>components/Card.qml</file>
         <file>components/CarView.qml</file>
+        <file>components/VehicleOverview.qml</file>
         <file>components/TireLabel.qml</file>
         <file>components/DemoRoute.qml</file>
+        <file>components/DestinationSearch.qml</file>
         <file>components/IconButton.qml</file>
         <file>components/SideBarButton.qml</file>
         <file>components/TemperatureControl.qml</file>
+        <file>components/TemperatureDial.qml</file>
     </qresource>
 </RCC>

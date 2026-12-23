@@ -7,10 +7,12 @@ MapItemGroup {
     id: root
 
     property bool compact: false
+    property bool showPath: true
     property real bearing: 0
     readonly property geoCoordinate vehiclePosition: route.path[0]
 
     MapPolyline {
+        visible: root.showPath
         path: route.path
         z: 1
         line.width: root.compact ? 9 : 18
@@ -18,6 +20,7 @@ MapItemGroup {
     }
 
     MapPolyline {
+        visible: root.showPath
         path: route.path
         z: 2
         line.width: root.compact ? 5 : 10
@@ -26,6 +29,7 @@ MapItemGroup {
 
     MapPolyline {
         id: route
+        visible: root.showPath
         z: 3
         line.width: root.compact ? 3 : 6
         line.color: "#65E4FF"
@@ -76,6 +80,7 @@ MapItemGroup {
 
     MapQuickItem {
         z: 4
+        visible: root.showPath
         coordinate: route.path[route.path.length - 1]
         anchorPoint: Qt.point(9, 9)
         sourceItem: Rectangle {

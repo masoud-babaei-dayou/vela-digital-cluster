@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96">
+  <defs>
+    <linearGradient id="air">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".18" stop-color="#fff" stop-opacity=".7"/>
+      <stop offset=".52" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#air)">
+    <path opacity=".12" d="M0 29C87 31 96 -9 240 5V92C116 39 73 75 0 61Z"/>
+    <path opacity=".16" d="M0 33C66 54 142 -16 240 12V70C112 35 78 74 0 55Z"/>
+    <path opacity=".23" d="M0 39C58 59 169 -10 240 16C137 13 82 66 0 45Z"/>
+    <path opacity=".28" d="M0 46C58 60 162 1 240 39C170 13 78 70 0 48Z"/>
+    <path opacity=".35" d="M0 52C104 73 116 -5 240 65C109 12 92 85 0 52Z"/>
+    <path opacity=".4" d="M0 32C79 45 119 -4 240 7C119 -1 69 49 0 32Z"/>
+    <path opacity=".18" d="M0 58C69 76 160 8 240 86C149 21 53 85 0 58Z"/>
+  </g>
+</svg>

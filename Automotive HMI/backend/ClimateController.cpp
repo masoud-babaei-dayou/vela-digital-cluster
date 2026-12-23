@@ -54,8 +54,9 @@ void ClimateController::setSyncEnabled(bool enabled)
 
 void ClimateController::setFanSpeed(int speed)
 {
+    clearModes();
     setAutoEnabled(false);
-    updateFanSpeed(std::clamp(speed, 0, 5));
+    updateFanSpeed(std::clamp(speed, 0, maxFanSpeed()));
 }
 
 void ClimateController::updateFanSpeed(int speed)
@@ -72,6 +73,8 @@ void ClimateController::setAcEnabled(bool enabled)
     if (m_acEnabled == enabled)
         return;
 
+    if (!enabled && m_maxAcEnabled)
+        clearModes();
     m_acEnabled = enabled;
     emit acEnabledChanged();
 }
@@ -82,9 +85,60 @@ void ClimateController::setAutoEnabled(bool enabled)
         return;
 
     m_autoEnabled = enabled;
-    if (enabled)
+    if (enabled) {
+        clearModes();
         updateFanSpeed(3);
+    }
     emit autoEnabledChanged();
+}
+
+void ClimateController::clearModes()
+{
+    if (!m_ecoEnabled && !m_maxAcEnabled)
+        return;
+
+    m_ecoEnabled = false;
+    m_maxAcEnabled = false;
+    emit modeChanged();
+}
+
+void ClimateController::setMaxAcEnabled(bool enabled)
+{
+    if (m_maxAcEnabled == enabled)
+        return;
+
+    setAutoEnabled(false);
+    m_ecoEnabled = false;
+    m_maxAcEnabled = enabled;
+    if (enabled)
+        setAcEnabled(true);
+    updateFanSpeed(enabled ? maxFanSpeed() : 3);
+    emit modeChanged();
+}
+
+void ClimateController::setEcoEnabled(bool enabled)
+{
+    if (m_ecoEnabled == enabled)
+        return;
+
+    setAutoEnabled(false);
+    m_maxAcEnabled = false;
+    m_ecoEnabled = enabled;
+    updateFanSpeed(enabled ? 2 : 3);
+    emit modeChanged();
+}
+
+void ClimateController::setRearTemperature(double value)
+{
+    if (!std::isfinite(value))
+        return;
+
+    value = cabinTemperature(value);
+    if (m_rearTemperature == value)
+        return;
+
+    m_rearTemperature = value;
+    emit rearTemperatureChanged();
 }
 
 void ClimateController::setDefrostEnabled(bool enabled)

@@ -7,6 +7,7 @@ Item {
     id: root
 
     property string currentPage: "home"
+    property var destination: null
 
     RowLayout{
 
@@ -40,6 +41,8 @@ Item {
 
             StatusBar{
                 id: statusBar
+                searching: ["navigation", "media", "phone", "settings"].includes(root.currentPage)
+                wifiLevel: settings.wifi ? 3 : 0
                 Layout.preferredHeight: 104
                 Layout.fillWidth: true
             }
@@ -49,18 +52,43 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
+                SettingsPage {
+                    id: settings
+                    anchors.fill: parent
+                    visible: root.currentPage === "settings"
+                    titleArea: statusBar.centerArea
+                }
+
+                PhonePage {
+                    anchors.fill: parent
+                    visible: root.currentPage === "phone"
+                    tabArea: statusBar.centerArea
+                }
+
                 HomePage {
                     objectName: "homePage"
+                    destination: root.destination
                     anchors.fill: parent
                     visible: root.currentPage === "home"
                     onNavigationRequested: root.currentPage = "navigation"
                     onVehicleRequested: root.currentPage = "vehicle"
+                    onMediaRequested: root.currentPage = "media"
+                }
+
+                Loader {
+                    anchors.fill: parent
+                    active: root.currentPage === "media"
+                    sourceComponent: MediaPage { tabArea: statusBar.centerArea }
                 }
 
                 Loader {
                     anchors.fill: parent
                     active: root.currentPage === "navigation"
-                    sourceComponent: NavigationPage {}
+                    sourceComponent: NavigationPage {
+                        searchArea: statusBar.centerArea
+                        destination: root.destination
+                        onPlaceSelected: place => root.destination = place
+                    }
                 }
 
                 Loader {
@@ -68,13 +96,22 @@ Item {
                     active: root.currentPage === "vehicle"
                     sourceComponent: VehiclePage {}
                 }
+                Loader {
+                    anchors.fill: parent
+                    active: root.currentPage === "climate"
+                    sourceComponent: ClimatePage {}
+                }
             }
             ClimateBar{
                 Layout.preferredHeight: 104
                 Layout.fillWidth: true
             }
-
         }
+    }
 
+    Rectangle {
+        anchors.fill: parent
+        color: "black"
+        opacity: Math.max(0, 75 - VehicleSettings.brightness) / 140
     }
 }

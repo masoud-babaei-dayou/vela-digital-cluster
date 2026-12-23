@@ -55,14 +55,14 @@ Card {
         width: parent.width
         Text {
             width: parent.width / 2
-            text: "Comfort"
+            text: VehicleSettings.mode
             font.pixelSize: card.padding
             color: Theme.text
         }
         Text {
             width: parent.width / 2
             horizontalAlignment: Text.AlignRight
-            text: "Eco Pro"
+            text: VehicleSettings.charge + "% battery"
             font.pixelSize: card.padding
             color: Theme.text
         }

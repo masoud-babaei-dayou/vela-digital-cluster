@@ -9,7 +9,7 @@ Rectangle {
     property alias profileSource: avatar.source
     property alias online: avatar.online
     required property string currentPage
-    property int batteryLevel: 90
+    property int batteryLevel: VehicleSettings.charge
     property int remainingRange: 465
 
     readonly property bool compact: height < 440

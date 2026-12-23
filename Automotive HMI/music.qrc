@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/audio">
+        <file alias="neon-horizon.wav">assets/audio/neon-horizon.wav</file>
+        <file alias="midnight-drive.wav">assets/audio/midnight-drive.wav</file>
+        <file alias="after-hours.wav">assets/audio/after-hours.wav</file>
+        <file alias="sunset-boulevard.wav">assets/audio/sunset-boulevard.wav</file>
+        <file alias="chasing-lights.wav">assets/audio/chasing-lights.wav</file>
+    </qresource>
+</RCC>

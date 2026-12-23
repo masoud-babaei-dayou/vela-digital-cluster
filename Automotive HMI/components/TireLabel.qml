@@ -18,22 +18,22 @@ Button {
     ToolTip.delay: 500
 
     // Keep the reading centered on this wheel as the camera moves.
-    width: enabled ? (compact ? 28 : 46) : 116
-    height: enabled ? width : 34
+    width: enabled ? (compact ? 54 : 70) : 106
+    height: compact ? 26 : 32
     x: center.x - width / 2
     y: center.y - height / 2
     padding: 0
 
     background: Rectangle {
-        radius: height / 2
+        radius: 9
         color: label.hovered || label.down ? Theme.pressedBackground : Theme.sideBarBackground
         border.color: label.low ? Theme.warning : Theme.primary
         border.width: label.selected || label.visualFocus ? 3 : 1.5
     }
     contentItem: Text {
-        text: label.enabled ? label.pressure : label.wheelName + "  " + label.pressure
+        text: label.enabled ? label.pressure + " psi" : label.wheelName + "  " + label.pressure
         color: label.low ? Theme.warning : Theme.text
-        font.pixelSize: !label.enabled || label.compact ? 13 : 20
+        font.pixelSize: !label.enabled || label.compact ? 12 : 16
         font.weight: Font.DemiBold
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

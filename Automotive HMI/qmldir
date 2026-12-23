@@ -1,2 +1,3 @@
 singleton Theme 1.0 Theme.qml
 singleton Tires 1.0 Tires.qml
+singleton VehicleSettings 1.0 VehicleSettings.qml

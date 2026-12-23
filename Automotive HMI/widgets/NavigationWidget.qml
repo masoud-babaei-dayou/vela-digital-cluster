@@ -1,6 +1,7 @@
 import QtQuick
 import QtLocation
 import QtPositioning
+import QtQuick.Controls.Basic
 import QtQuick.Controls.impl
 import "../components"
 import ".."
@@ -8,6 +9,9 @@ import ".."
 Card {
     id: card
     signal openRequested()
+    signal destinationRequested()
+    signal destinationCleared()
+    property var destination: null
 
     // Home shows a fixed preview. Navigation supplies its interactive camera.
     property Map camera: null
@@ -41,10 +45,12 @@ Card {
         const bounds = camera.visibleRegion.boundingGeoRectangle()
         return artworkBounds.contains(bounds.topLeft) && artworkBounds.contains(bounds.bottomRight)
     }
+    property real artworkOpacity: showArtwork ? 1 : 0
+    Behavior on artworkOpacity { NumberAnimation { duration: 160 } }
 
     padding: 0
     clip: true
-    color: showArtwork ? Theme.mapLand : "transparent"
+    color: camera ? "transparent" : Theme.mapLand
 
     Map {
         objectName: card.camera ? "routeOverlay" : "previewMap"
@@ -60,7 +66,7 @@ Card {
 
         // Local OpenStreetMap street layer in Web Mercator at zoom 17.
         MapQuickItem {
-            visible: card.showArtwork
+            opacity: card.artworkOpacity
             coordinate: QtPositioning.coordinate(50.108, 8.678)
             zoomLevel: 17
             anchorPoint: Qt.point(640, 640)
@@ -75,8 +81,20 @@ Card {
 
         DemoRoute {
             id: route
+            showPath: !card.destination
             compact: card.height < 220 || card.width <= 400
             bearing: card.camera ? card.camera.bearing : 0
+        }
+
+        MapQuickItem {
+            visible: !!card.destination
+            coordinate: card.destination ? card.destination.coordinate : route.vehiclePosition
+            anchorPoint: Qt.point(17, 42)
+            z: 6
+            sourceItem: Image {
+                source: "../assets/icons/place.svg"
+                sourceSize: Qt.size(34, 42)
+            }
         }
 
         MapQuickItem {
@@ -86,7 +104,8 @@ Card {
                 color: "#7DABB9"
                 font.pixelSize: card.width > 600 ? 16 : 12
                 rotation: -22
-                visible: card.showArtwork && card.height > 300
+                visible: card.height > 300
+                opacity: card.artworkOpacity
             }
         }
 
@@ -97,7 +116,8 @@ Card {
                 color: "#C2D3E5"
                 font.pixelSize: card.width > 600 ? 17 : 12
                 rotation: -22
-                visible: card.showArtwork && card.height > 300
+                visible: card.height > 300
+                opacity: card.artworkOpacity
             }
         }
     }
@@ -122,6 +142,7 @@ Card {
 
     Rectangle {
         anchors.margins: card.width > 400 ? 18 : 8
+        visible: !card.destination
         anchors.left: parent.left
         anchors.top: parent.top
         width: directions.width + 28
@@ -157,12 +178,97 @@ Card {
         }
     }
 
+    // Keep the grabbed street under the cursor without MapView's release flick.
+    MouseArea {
+        enabled: !!card.camera
+        anchors.fill: parent
+        acceptedButtons: Qt.LeftButton
+        preventStealing: true
+        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+        property geoCoordinate grabbed
+        onPressed: mouse => {
+            grabbed = card.camera.toCoordinate(Qt.point(mouse.x, mouse.y))
+        }
+        onPositionChanged: mouse => {
+            if (pressed)
+                card.camera.alignCoordinateToPoint(grabbed, Qt.point(mouse.x, mouse.y))
+        }
+        onWheel: wheel => wheel.accepted = false
+    }
+
     MouseArea {
         enabled: !card.camera
         anchors.fill: parent
         anchors.bottomMargin: 26
         cursorShape: Qt.PointingHandCursor
         onClicked: card.openRequested()
+    }
+
+    Rectangle {
+        id: destinationCard
+        objectName: "destinationCard"
+        visible: !!card.destination
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.margins: card.height < 260 || card.width < 400 ? 8 : 18
+        width: Math.min(card.width - 36, card.width < 640 ? 222 : card.width < 950 ? 276 : 340)
+        height: details.height + 22
+        radius: 14
+        color: Theme.sideBarBackground
+        border.color: Theme.border
+        border.width: 2
+
+        Column {
+            id: details
+            anchors.left: parent.left
+            anchors.leftMargin: 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - (card.camera ? 60 : 28)
+            spacing: 4
+            Text {
+                text: "Destination"
+                font.pixelSize: 13
+                color: Theme.primary
+            }
+            Text {
+                objectName: "destinationName"
+                text: card.destination ? card.destination.name : ""
+                textFormat: Text.PlainText
+                width: parent.width
+                elide: Text.ElideRight
+                font.weight: Font.DemiBold
+                font.pixelSize: card.width < 600 ? 15 : 18
+                color: Theme.text
+            }
+            Text {
+                text: card.destination ? card.destination.address : ""
+                textFormat: Text.PlainText
+                visible: text.length > 0 && card.height >= 260
+                width: parent.width
+                elide: Text.ElideRight
+                font.pixelSize: 14
+                color: Theme.textSecondary
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: card.camera ? card.destinationRequested() : card.openRequested()
+        }
+        Button {
+            objectName: card.camera ? "clearDestination" : ""
+            visible: !!card.camera
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            width: 44
+            height: 44
+            text: "×"
+            font.pixelSize: 25
+            Accessible.name: "Clear destination"
+            palette.buttonText: Theme.textSecondary
+            background: Item {}
+            onClicked: card.destinationCleared()
+        }
     }
 
     Text {

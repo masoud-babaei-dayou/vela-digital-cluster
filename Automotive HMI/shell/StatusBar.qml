@@ -9,18 +9,22 @@ RowLayout {
     property int wifiLevel: 3     // 0..3
     property int signalLevel: 5   // 0..5
     property int outsideTemperature: 22
+    property alias centerArea: dynamicArea
+    property bool searching: false
+    readonly property bool compact: searching && width < 800
     RowLayout {
-        Layout.leftMargin: 28
+        Layout.leftMargin: root.compact ? 12 : 28
         spacing: 20
 
         Text {
             id: time
-            font.pixelSize: 26
+            font.pixelSize: root.compact ? 18 : 26
             font.weight: Font.DemiBold
             color: Theme.text
         }
 
         Rectangle {
+            visible: !root.compact
             Layout.preferredWidth: 2
             Layout.preferredHeight: 28
             Layout.alignment: Qt.AlignVCenter
@@ -28,6 +32,7 @@ RowLayout {
         }
 
         Text {
+            visible: !root.compact
             text: root.outsideTemperature+ "°C"
             font.pixelSize: 26
             font.weight: Font.Medium
@@ -38,11 +43,12 @@ RowLayout {
     Item {
         id: dynamicArea
         Layout.fillWidth: true
+        Layout.preferredHeight: 52
     }
 
     RowLayout {
-        Layout.rightMargin: 28
-        spacing: 20
+        Layout.rightMargin: root.compact ? 12 : 28
+        spacing: root.compact ? 4 : 20
 
         IconImage {
             Layout.preferredWidth: 40

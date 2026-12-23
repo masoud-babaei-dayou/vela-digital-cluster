@@ -11,8 +11,8 @@ View3D {
     required property var wheels
     readonly property bool ready: asset.status === RuntimeLoader.Success
     readonly property string problem: asset.status === RuntimeLoader.Error ? asset.errorString : ""
-    property real yaw: -57
-    property real pitch: -31
+    property real yaw: 57
+    property real pitch: -26
     property real zoom: 1
     property int focusedWheel: -1
 
@@ -39,13 +39,16 @@ View3D {
     signal manipulated()
     signal wheelPicked(int index)
     signal cameraMoved()
-    property real shellOpacity: xray ? 0.18 : 1
+    property real shellOpacity: xray ? 0.36 : 1
     Behavior on shellOpacity { NumberAnimation { duration: 350 } }
 
     // The M4 asset separates its 27 body meshes from the three wheel meshes.
     function prepare(node) {
         if (node.children.length === 27) {
-            node.opacity = Qt.binding(() => view.shellOpacity)
+            // Painted panels, body, windows and livery in BMW.glb mesh order.
+            const exterior = [2, 3, 19, 21, 24]
+            for (const index of exterior)
+                node.children[index].opacity = Qt.binding(() => view.shellOpacity)
             return
         }
         if (node.children.length === 3) {
@@ -62,7 +65,7 @@ View3D {
         tilt.to = elevation
         motion.start()
     }
-    function resetView() { setView(-57, -31) }
+    function resetView() { setView(57, -26) }
 
     ParallelAnimation {
         id: motion
@@ -91,7 +94,7 @@ View3D {
                 fieldOfView: 30
                 clipNear: 1
                 clipFar: 1000
-                z: 340 / view.zoom
+                z: 310 / view.zoom
             }
         }
     }

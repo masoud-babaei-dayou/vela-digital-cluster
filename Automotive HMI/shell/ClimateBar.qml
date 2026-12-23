@@ -118,9 +118,9 @@ Rectangle {
                     onClicked: climate.fanSpeed = climate.fanSpeed ? 0 : 1
                 }
                 Repeater {
-                    model: 5
+                    model: climate.maxFanSpeed
                     ToolButton {
-                        width: root.wide ? 32 : 20
+                        width: root.wide ? 22 : 14
                         height: 44
                         Accessible.name: qsTr("Fan speed %1").arg(index + 1)
                         background: Rectangle {

@@ -1,4 +1,5 @@
 #include "backend/ClimateController.h"
+#include "backend/MusicController.h"
 #include <QGuiApplication>
 #include <QFontDatabase>
 #include <QQmlApplicationEngine>
@@ -24,6 +25,12 @@ int main(int argc, char *argv[])
     }
 
     ClimateController climate;
+    qmlRegisterSingletonType<MusicController>("Vela.Audio", 1, 0, "Music",
+        [](QQmlEngine *, QJSEngine *) {
+            auto *music = new MusicController;
+            music->restoreLibrary();
+            return music;
+        });
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty("climate", &climate);
 

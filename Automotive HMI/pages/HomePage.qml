@@ -4,8 +4,10 @@ import "../widgets"
 
 Item {
     id: home
+    property var destination: null
     signal navigationRequested()
     signal vehicleRequested()
+    signal mediaRequested()
 
     RowLayout {
         id: columns
@@ -15,6 +17,7 @@ Item {
 
         NavigationWidget {
             objectName: "navigationPreview"
+            destination: home.destination
             Layout.preferredWidth: 46
             onOpenRequested: home.navigationRequested()
         }
@@ -26,7 +29,10 @@ Item {
             uniformCellSizes: true
             spacing: columns.spacing
 
-            MusicWidget {}
+            MusicWidget {
+                objectName: "musicPreview"
+                onOpenRequested: home.mediaRequested()
+            }
             VehicleWidget {
                 objectName: "vehiclePreview"
                 onOpenRequested: home.vehicleRequested()

@@ -1,4 +1,5 @@
 #include "../backend/ClimateController.h"
+#include "../backend/MusicController.h"
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickItem>
@@ -10,6 +11,12 @@ class WindowTest : public QObject
     Q_OBJECT
 
 private slots:
+    void initTestCase()
+    {
+        qmlRegisterSingletonType<MusicController>("Vela.Audio", 1, 0, "Music",
+            [](QQmlEngine *, QJSEngine *) { return new MusicController; });
+    }
+
     void temperatureLimits()
     {
         ClimateController climate;
@@ -21,17 +28,64 @@ private slots:
         QCOMPARE(climate.driverTemperature(), 21.5);
     }
 
+    void mediaPlayback()
+    {
+        MusicController music;
+        music.audio()->setMuted(true);
+        QCOMPARE(music.current()["title"].toString(), "Neon Horizon");
+        QVERIFY(!music.player()->isPlaying());
+        QCOMPARE(music.upcoming().size(), 4);
+        music.toggle();
+        QTRY_VERIFY(music.player()->position() > 0);
+        music.toggle();
+        QVERIFY(!music.player()->isPlaying());
+        music.createPlaylist("Drive", {2, 3, 1});
+        QCOMPARE(music.playlists().size(), 1);
+        music.playList({2, 3, 1}, 2);
+        music.next();
+        QCOMPARE(music.current()["title"].toString(), "Sunset Boulevard");
+        music.setShuffle(true);
+        QCOMPARE(music.current()["id"].toInt(), 3);
+        QCOMPARE(music.upcoming().size(), 2);
+        music.setShuffle(false);
+        music.toggleFavorite(3);
+        QVERIFY(music.current()["favorite"].toBool());
+        music.previous();
+        QCOMPARE(music.current()["id"].toInt(), 2);
+
+        QTemporaryDir folder;
+        const auto path = folder.filePath("local.wav");
+        QVERIFY(QFile::copy(":/audio/neon-horizon.wav", path));
+        const auto url = QUrl::fromLocalFile(path);
+        music.addFiles({url, url});
+        QCOMPARE(music.current()["title"].toString(), "local");
+        QVERIFY(music.upcoming().isEmpty());
+        QTRY_VERIFY(music.player()->position() > 0);
+        music.player()->setPosition(10000);
+        QTRY_VERIFY(music.player()->position() >= 10000);
+        music.player()->setSource({});
+    }
+
     void fanSpeed()
     {
         ClimateController climate;
-        climate.setFanSpeed(7);
-        QCOMPARE(climate.fanSpeed(), 5);
+        climate.setFanSpeed(9);
+        QCOMPARE(climate.fanSpeed(), 8);
         climate.setAutoEnabled(true);
         QCOMPARE(climate.fanSpeed(), 3);
         climate.setFanSpeed(3);
         QVERIFY(!climate.autoEnabled());
         climate.setFanSpeed(-1);
         QCOMPARE(climate.fanSpeed(), 0);
+        climate.setEcoEnabled(true);
+        QCOMPARE(climate.fanSpeed(), 2);
+        climate.setMaxAcEnabled(true);
+        QVERIFY(!climate.ecoEnabled());
+        QCOMPARE(climate.fanSpeed(), 8);
+        climate.setAutoEnabled(true);
+        QVERIFY(!climate.maxAcEnabled());
+        climate.setRearTemperature(31);
+        QCOMPARE(climate.rearTemperature(), 30.0);
     }
 
     void seatLevels()
@@ -122,6 +176,93 @@ private slots:
         click(passengerSeat, 0.25);
         QCOMPARE(climate.driverSeatLevel(), -1);
         QCOMPARE(climate.passengerSeatLevel(), 1);
+
+        auto *shell = window->findChild<QQuickItem *>("dashboard");
+        QVERIFY(shell);
+        shell->setProperty("currentPage", "climate");
+        auto *plus = window->findChild<QQuickItem *>("driverPlus");
+        auto *dial = window->findChild<QQuickItem *>("driverDial");
+        auto *maxAc = window->findChild<QQuickItem *>("maxAcButton");
+        QVERIFY(plus && dial && maxAc);
+        QTRY_VERIFY(plus->isVisible() && dial->width() > 0);
+        click(plus, 0.5);
+        QCOMPARE(driver->property("temperature").toDouble(), 22.5);
+        click(driver, 0.1);
+        QCOMPARE(dial->property("value").toDouble(), 22.0);
+        click(maxAc, 0.5);
+        QCOMPARE(climate.fanSpeed(), 8);
+        QVERIFY(ac->property("checked").toBool());
+    }
+
+    void settings()
+    {
+        ClimateController climate;
+        QQmlApplicationEngine engine;
+        engine.rootContext()->setContextProperty("climate", &climate);
+        engine.load(":/Main.qml");
+        QVERIFY(!engine.rootObjects().isEmpty());
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        auto *shell = window->findChild<QQuickItem *>("dashboard");
+        shell->setProperty("currentPage", "settings");
+        auto *page = shell->findChild<QQuickItem *>("settingsPage");
+        QVERIFY(page && page->isVisible());
+        QCOMPARE(page->property("section").toInt(), 2);
+        if (qEnvironmentVariableIsSet("VELA_PREVIEW")) {
+            QTest::qWait(550);
+            window->grabWindow().save("build/settings.png");
+        }
+        for (int section = 0; section < 7; ++section) {
+            page->setProperty("section", section);
+            QCoreApplication::processEvents();
+        }
+    }
+
+    void phone()
+    {
+        ClimateController climate;
+        QQmlApplicationEngine engine;
+        engine.rootContext()->setContextProperty("climate", &climate);
+        engine.load(":/Main.qml");
+        QVERIFY(!engine.rootObjects().isEmpty());
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        auto *shell = window->findChild<QQuickItem *>("dashboard");
+        shell->setProperty("currentPage", "phone");
+        auto *page = shell->findChild<QQuickItem *>("phonePage");
+        QVERIFY(page && page->isVisible());
+        auto click = [window](const QString &name) {
+            std::function<QQuickItem *(QQuickItem *)> find = [&](QQuickItem *node) -> QQuickItem * {
+                if (node->objectName() == name) return node;
+                for (auto *child : node->childItems())
+                    if (auto *match = find(child)) return match;
+                return nullptr;
+            };
+            auto *button = find(window->contentItem());
+            QVERIFY(button && button->isVisible());
+            QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                              button->mapToScene(button->boundingRect().center()).toPoint());
+        };
+        auto *list = page->findChild<QQuickItem *>("phoneList");
+        auto *search = page->findChild<QQuickItem *>("phoneSearch");
+        QVERIFY(list && search);
+        QTRY_VERIFY(list->height() > 0);
+        click("digit-5");
+        QCOMPARE(page->property("digits").toString(), "5");
+        click("phoneCall");
+        QCOMPARE(page->property("digits").toString(), "");
+        QCOMPARE(list->property("count").toInt(), 7);
+        click("phoneCall");
+        click("phone-Contacts");
+        QCOMPARE(page->property("tab").toString(), "Contacts");
+        search->setProperty("text", "Sarah");
+        QTRY_COMPARE(list->property("count").toInt(), 1);
+        QTRY_VERIFY(!list->childItems().first()->childItems().isEmpty());
+        click("favorite-0");
+        click("phone-Favorites");
+        QTRY_COMPARE(list->property("count").toInt(), 0);
+        search->setProperty("text", "");
+        QTRY_COMPARE(list->property("count").toInt(), 2);
     }
 
     void navigation()
@@ -219,6 +360,23 @@ private slots:
         QCOMPARE(overlay->property("center"), map->property("center"));
         QCOMPARE(map->property("center"), widget->property("vehiclePosition"));
         QTRY_VERIFY(widget->property("showArtwork").toBool());
+
+        // Exercise selection and clearing without depending on a live search server.
+        auto *search = window->findChild<QQuickItem *>("destinationSearch");
+        auto *clear = widget->findChild<QQuickItem *>("clearDestination");
+        auto *homeName = preview->findChild<QQuickItem *>("destinationName");
+        QVERIFY(search && clear && homeName);
+        const QVariantMap place{{"name", "Frankfurt"}, {"address", "Germany"},
+                                {"coordinate", overview}, {"zoom", 16}};
+        QVERIFY(QMetaObject::invokeMethod(search, "chosen", Q_ARG(QVariant, place)));
+        QCOMPARE(map->property("center"), overview);
+        QCOMPARE(map->property("zoomLevel").toDouble(), 16.0);
+        QCOMPARE(homeName->property("text").toString(), "Frankfurt");
+        QVERIFY(clear->isVisible());
+        click(clear);
+        QVERIFY(!clear->isVisible());
+        QVERIFY(homeName->property("text").toString().isEmpty());
+        QCOMPARE(map->property("zoomLevel").toDouble(), zoom);
     }
 
     void vehiclePressure()
